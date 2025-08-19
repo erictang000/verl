@@ -16,76 +16,72 @@ name = "verl"
 # We'll mark the version as "dynamic" because it's read from the file "verl/version/version" 
 # (PEP 621 calls this "dynamic version"). 
 # The actual version is specified in the [tool.setuptools.dynamic] section below.
-dynamic = ["version", "dependencies", "optional-dependencies", "authors", "urls"]
+dynamic = ["version", "authors", "urls"]
 
 description = "verl: Volcano Engine Reinforcement Learning for LLM"
-license = {text = "Apache-2.0"}  # Changed from file to text format
+license = {file = "LICENSE"}  # or "Apache-2.0", if you prefer an SPDX identifier
 readme = {file = "README.md", content-type = "text/markdown"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
-# -------------------------------
-# tool.ruff - Linting configuration
-# -------------------------------
-[tool.ruff]
-# Note: While the formatter will attempt to format lines such that they remain within the line-length,
-# it isn't a hard upper bound, and formatted lines may exceed the line-length.
-line-length = 120
-exclude = ["tests/workers/rollout/test_sglang_async_rollout_sf_tools.py", "scripts/legacy_model_merger.py"]
-
-[tool.ruff.lint]
-isort = {known-first-party = ["verl"]}
-# c.f. https://github.com/vllm-project/vllm/blob/ce8d6b75fc0586045df75ee1568a5b5f9957251b/pyproject.toml
-select = [
-    # pycodestyle
-    "E",
-    # Pyflakes
-    "F",
-    # pyupgrade
-    "UP",
-    # flake8-bugbear
-    "B",
-    # isort
-    "I",
-    "G",
-]
-ignore = [
-    # star imports
-    "F405", "F403",
-    # lambda expression assignment
-    "E731",
-    # Loop control variable not used within loop body
-    "B007",
-    # f-string format
-    "UP032",
-    # `.log()` statement uses f-string
-    "G004",
-    # X | None for type annotations
-    "UP045",
-    # deprecated import
-    "UP035",
+dependencies = [ 
+    "setuptools",
+    "flash-attn@https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.0.post2/flash_attn-2.8.0.post2+cu12torch2.7cxx11abiFALSE-cp312-cp312-linux_x86_64.whl",
+    "accelerate",
+    "codetiming",
+    "datasets==4.0.0",
+    "dill",
+    "hydra-core",
+    "numpy",
+    "pandas",
+    "peft",
+    "pyarrow==19.0.0",
+    "pybind11",
+    "pylatexenc",
+    "ray==2.48.0",
+    "torchdata",
+    "tensordict<=0.6.2",
+    "transformers>=4.51.3, <4.54.0",
+    "wandb",
+    "packaging>=20.0",
+    "tensordict<=0.6.2",
+    "vllm==0.9.2",
+    "flashinfer-python@https://download.pytorch.org/whl/cu128/flashinfer/flashinfer_python-0.2.6.post1%2Bcu128torch2.7-cp39-abi3-linux_x86_64.whl",
+    "torch==2.7.0",
+    "torchvision",
+    "debugpy>=1.8.0",
+    "hf_transfer",
+    "tensordict",
+    "blobfile",
 ]
 
-# -------------------------------
-# tool.mypy - typechecking config
-# -------------------------------
-[tool.mypy]
-pretty            = true
-ignore_missing_imports = true
-explicit_package_bases = true
-follow_imports = "skip"
+[tool.uv]
+default-groups = ["build"]
+override-dependencies = ["ray==2.48.0", "xgrammar==0.1.17"]
+no-build-isolation-package = ["transformer-engine-torch", "transformer-engine"]
 
-# Blanket silence
-ignore_errors = true
-
-[[tool.mypy.overrides]]
-module = [
-"verl.trainer.config.algorithm",
-"verl.trainer.ppo.core_algos",
-"verl.trainer.ppo.reward",
-"verl.workers.reward_manager",
-"verl.workers.reward_manager.*",
+[project.optional-dependencies]
+test = ['pytest', 'yapf', 'py-spy']
+mcore = [
+  "mbridge",
+  "megatron-core@git+https://github.com/NVIDIA/Megatron-LM.git@core_r0.13.0",
+  "transformer-engine[pytorch]==2.5.0",
 ]
-ignore_errors = false
+
+[dependency-groups]
+
+# This is a default group so that we install these even with bare `uv sync`
+build = [
+    # Build requirement for TE
+    "torch==2.7.0",
+    # Build requirement for TE
+    "setuptools",
+    "packaging",
+    "einops",
+    # Build requirement for mcore
+    "pybind11",
+    # Build requirement for flash-attn
+    "psutil",
+]
 
 # -------------------------------
 # tool.setuptools - Additional config
@@ -108,6 +104,5 @@ version = {file = "verl/version/version"}
 [tool.setuptools.package-data]
 verl = [
   "version/*",
-  "trainer/config/*.yaml",
-  "trainer/config/*/*.yaml",
+  "trainer/config/*.yaml"
 ]

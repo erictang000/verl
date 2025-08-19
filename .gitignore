@@ -115,7 +115,7 @@ ENV/
 *.swp
 
 # ckpt
-*.lock
+# *.lock
 
 # data
 *.parquet

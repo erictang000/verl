@@ -1,7 +1,7 @@
 set -x
 
-
-python3 -m verl.trainer.main_ppo \
+#  uv run --isolated examples/data_preprocess/gsm8k.py 
+uv run --isolated -m verl.trainer.main_ppo \
     algorithm.adv_estimator=grpo \
     data.train_files=$HOME/data/gsm8k/train.parquet \
     data.val_files=$HOME/data/gsm8k/test.parquet \
