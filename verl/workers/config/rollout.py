@@ -15,6 +15,8 @@
 from dataclasses import dataclass, field
 from typing import Optional
 
+from omegaconf import MISSING
+
 from verl.base_config import BaseConfig
 from verl.utils.profiler import ProfilerConfig
 
@@ -77,7 +79,7 @@ class TraceConfig(BaseConfig):
 class RolloutConfig(BaseConfig):
     _mutable_fields = {"max_model_len"}
 
-    name: Optional[str] = None
+    name: Optional[str] = MISSING
     mode: str = "sync"
 
     temperature: float = 1.0
@@ -85,6 +87,10 @@ class RolloutConfig(BaseConfig):
     top_p: float = 1.0
     do_sample: bool = True
     n: int = 1
+
+    # Early termination threshold for multi-turn rollout in sglang.
+    # Abort remaining requests when (1 - over_sample_rate) * total_requests are completed.
+    over_sample_rate: float = 0.0
 
     prompt_length: int = 512
     response_length: int = 512

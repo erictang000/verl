@@ -75,6 +75,7 @@ actor_rollout_ref:
           contents: []
           level: level1
           analysis: true
+          discrete: false
         torch:
           _target_: verl.utils.profiler.config.TorchProfilerToolConfig
           step_start: 0
@@ -163,13 +164,11 @@ actor_rollout_ref:
     disable_log_stats: true
     do_sample: true
     'n': 1
+    over_sample_rate: 0
     multi_stage_wake_up: false
     engine_kwargs:
-      vllm:
-        swap_space: null
-        disable_mm_preprocessor_cache: false
-      sglang:
-        attention_backend: null
+      vllm: {}
+      sglang: {}
     val_kwargs:
       _target_: verl.workers.config.SamplingConfig
       top_k: -1
@@ -459,6 +458,7 @@ global_profiler:
         capture-range: cudaProfilerApi
         capture-range-end: null
         kill: none
-ray_init:
-  num_cpus: null
+ray_kwargs:
+  ray_init:
+    num_cpus: null
   timeline_json_file: null
