@@ -803,6 +803,8 @@ class AsyncActorRolloutRefWorker(ActorRolloutRefWorker):
 
 class CriticWorker(MegatronWorker, DistProfilerExtension):
     def __init__(self, config: McoreCriticConfig):
+        _enable_attention_debug_env()
+        _patch_te_backend_logging()
         Worker.__init__(self)
 
         omega_profiler_config = config.get("profiler", {})
@@ -1082,6 +1084,8 @@ class RewardModelWorker(MegatronWorker, DistProfilerExtension):
     """
 
     def __init__(self, config):
+        _enable_attention_debug_env()
+        _patch_te_backend_logging()
         Worker.__init__(self)
 
         profiler_config = omega_conf_to_dataclass(config.get("profiler", {}), dataclass_type=ProfilerConfig)
